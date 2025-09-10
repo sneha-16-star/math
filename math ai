@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fariha’s Friendly Math Chatbox</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.11.0/math.min.js"></script>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f6f9;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}
+.chatbox {
+  width: 420px;
+  max-width: 95%;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.header {
+  background: #4CAF50;
+  color: white;
+  text-align: center;
+  padding: 12px;
+  font-size: 18px;
+  font-weight: bold;
+}
+.chat-log {
+  flex: 1;
+  padding: 15px;
+  overflow-y: auto;
+  background: #fafafa;
+}
+.message {
+  margin: 8px 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  max-width: 85%;
+  word-wrap: break-word;
+  position: relative;
+}
+.user { background: #d1e7ff; align-self: flex-end; }
+.bot { background: #e8f5e9; align-self: flex-start; }
+.timestamp {
+  font-size: 10px;
+  color: #777;
+  margin-top: 2px;
+  text-align: right;
+}
+.input-box {
+  display: flex;
+  border-top: 1px solid #ddd;
+}
+.input-box input {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  outline: none;
+  font-size: 15px;
+}
+.input-box button {
+  padding: 10px 15px;
+  border: none;
+  background: #4CAF50;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+}
+.input-box button:hover { background: #45a049; }
+</style>
+</head>
+<body>
+<div class="chatbox">
+  <div class="header">Fariha’s Friendly Math Chatbox</div>
+  <div class="chat-log" id="chat-log"></div>
+  <div class="input-box">
+    <input type="text" id="user-input" placeholder="Ask me anything, or just chat!">
+    <button onclick="sendMessage()">Send</button>
+  </div>
+</div>
+
+<script>
+function sendMessage() {
+  let input = document.getElementById("user-input");
+  let message = input.value.trim();
+  if (!message) return;
+
+  addMessage(message, "user");
+  setTimeout(() => respond(message), 400); // slight delay to seem friendly
+  input.value = "";
+}
+
+function respond(message) {
+  let lower = message.toLowerCase();
+  let botResponse = "";
+
+  // Friendly small talk
+  if (lower.includes("hello") || lower.includes("hi")) {
+    botResponse = "Hey there! 😄 Ready to solve some math together?";
+  } else if (lower.includes("how are you")) {
+    botResponse = "I’m doing great, thanks! Excited to help you with math 😊";
+  } else if (lower.includes("thank")) {
+    botResponse = "You’re welcome! Always happy to help 🙌";
+  } else {
+    // Try math evaluation
+    try {
+      let expr = message.replace(/\^/g, "**"); // support ^
+      let result = math.evaluate(expr);
+      botResponse = `The answer is ${result}.\n` + explainMath(message, result);
+    } catch(e) {
+      botResponse = "Hmm 🤔 I couldn't understand that. Could you type it differently or ask a question about math?";
+    }
+  }
+
+  addMessage(botResponse, "bot");
+}
+
+function explainMath(expr, result) {
+  // Simple friendly explanation generator
+  if (expr.includes("+") || expr.includes("-") || expr.includes("*") || expr.includes("/")) {
+    return "I added, subtracted, multiplied, or divided the numbers step by step to get this.";
+  } else if (expr.includes("sqrt")) {
+    return "I calculated the square root carefully for you!";
+  } else if (expr.includes("sin") || expr.includes("cos") || expr.includes("tan")) {
+    return "I used trigonometry rules to find the answer.";
+  }
+  return "I worked it out step by step, just like a friendly math buddy would!";
+}
+
+function addMessage(text, sender) {
+  let chatLog = document.getElementById("chat-log");
+  let msg = document.createElement("div");
+  msg.className = "message " + sender;
+  msg.textContent = text;
+
+  let time = document.createElement("div");
+  time.className = "timestamp";
+  time.textContent = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+
+  msg.appendChild(time);
+  chatLog.appendChild(msg);
+  chatLog.scrollTop = chatLog.scrollHeight;
+}
+
+</script>
+</body>
+</html>
